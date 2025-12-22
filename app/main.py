@@ -4,7 +4,7 @@ Vital Sync Backend - FastAPI Application
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import auth, nutrition, workouts
+from app.api import auth, nutrition, workouts, medicine, analytics
 from app.database import engine, Base
 
 # Create database tables
@@ -29,6 +29,8 @@ app.add_middleware(
 app.include_router(auth.router, prefix="/auth", tags=["authentication"])
 app.include_router(nutrition.router, prefix="/nutrition", tags=["nutrition"])
 app.include_router(workouts.router, tags=["workouts"])
+app.include_router(medicine.router, tags=["medicine"])
+app.include_router(analytics.router, tags=["analytics"])
 
 @app.get("/")
 async def root():
