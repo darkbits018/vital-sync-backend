@@ -8,6 +8,10 @@ from app.models.workout import Workout, Exercise, Set, WorkoutPreset
 from app.models.social import Friend, FriendRequest, Group, GroupMember, GroupMessage
 from app.models.challenge import Challenge, ChallengeGoal, ChallengeMember, ChallengeProgress
 from app.models.medicine import Medicine, MedicineReminder, MedicineLog
+from app.models.rewards import (
+    Reward, UserReward, Achievement, UserAchievement, 
+    UserPoints, PointTransaction
+)
 
 __all__ = [
     "Base",
@@ -30,5 +34,11 @@ __all__ = [
     "ChallengeProgress",
     "Medicine",
     "MedicineReminder",
-    "MedicineLog"
+    "MedicineLog",
+    "Reward",
+    "UserReward",
+    "Achievement",
+    "UserAchievement",
+    "UserPoints",
+    "PointTransaction"
 ]

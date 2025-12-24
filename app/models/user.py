@@ -66,6 +66,11 @@ class User(Base):
     # Challenge memberships
     challenge_memberships = relationship("ChallengeMember", back_populates="user")
     created_challenges = relationship("Challenge", back_populates="creator")
+    
+    # Rewards and Achievements
+    user_rewards = relationship("UserReward", back_populates="user")
+    user_achievements = relationship("UserAchievement", back_populates="user")
+    user_points = relationship("UserPoints", back_populates="user", uselist=False)
 
 
 class MacroTargets(Base):

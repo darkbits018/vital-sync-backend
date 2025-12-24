@@ -4,7 +4,7 @@ Vital Sync Backend - FastAPI Application
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import auth, nutrition, workouts, medicine, analytics
+from app.api import auth, nutrition, workouts, medicine, analytics, upload, social, challenges, rewards, chat
 from app.database import engine, Base
 
 # Create database tables
@@ -12,7 +12,7 @@ Base.metadata.create_all(bind=engine)
 
 app = FastAPI(
     title="Vital Sync API",
-    description="Comprehensive fitness and health tracking backend",
+    description="Comprehensive fitness and health tracking backend with AI assistant",
     version="1.0.0"
 )
 
@@ -31,11 +31,16 @@ app.include_router(nutrition.router, prefix="/nutrition", tags=["nutrition"])
 app.include_router(workouts.router, tags=["workouts"])
 app.include_router(medicine.router, tags=["medicine"])
 app.include_router(analytics.router, tags=["analytics"])
+app.include_router(upload.router, tags=["upload"])
+app.include_router(social.router, tags=["social"])
+app.include_router(challenges.router, tags=["challenges"])
+app.include_router(rewards.router, tags=["rewards"])
+app.include_router(chat.router, tags=["ai-chat"])
 
 @app.get("/")
 async def root():
     """Health check endpoint"""
-    return {"message": "Vital Sync API is running", "status": "healthy"}
+    return {"message": "Vital Sync API with AI Assistant is running", "status": "healthy"}
 
 @app.get("/health")
 async def health_check():
@@ -43,5 +48,6 @@ async def health_check():
     return {
         "status": "healthy",
         "service": "vital-sync-backend",
-        "version": "1.0.0"
+        "version": "1.0.0",
+        "features": ["nutrition", "workouts", "medicine", "social", "ai-assistant"]
     }
