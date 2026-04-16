@@ -72,6 +72,14 @@ class User(Base):
     user_achievements = relationship("UserAchievement", back_populates="user")
     user_points = relationship("UserPoints", back_populates="user", uselist=False)
 
+    # AI Agent
+    agent_memories = relationship("AgentMemory", back_populates="user", cascade="all, delete-orphan")
+    agent_sessions = relationship("AgentSession", back_populates="user", cascade="all, delete-orphan")
+
+    # Notifications
+    notifications = relationship("Notification", back_populates="user", cascade="all, delete-orphan")
+    push_subscriptions = relationship("PushSubscription", back_populates="user", cascade="all, delete-orphan")
+
 
 class MacroTargets(Base):
     __tablename__ = "macro_targets"

@@ -5,10 +5,15 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api import auth, nutrition, workouts, medicine, analytics, upload, social, challenges, rewards, chat
+from app.api import notifications
 from app.database import engine, Base
+from app.services.notification_service import FCMService
 
 # Create database tables
 Base.metadata.create_all(bind=engine)
+
+# Initialize Firebase for push notifications
+FCMService.initialize()
 
 app = FastAPI(
     title="Vital Sync API",
@@ -36,6 +41,7 @@ app.include_router(social.router, tags=["social"])
 app.include_router(challenges.router, tags=["challenges"])
 app.include_router(rewards.router, tags=["rewards"])
 app.include_router(chat.router, tags=["ai-chat"])
+app.include_router(notifications.router, tags=["notifications"])
 
 @app.get("/")
 async def root():

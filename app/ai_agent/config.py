@@ -21,6 +21,11 @@ class AIAgentConfig(BaseSettings):
     max_conversation_history: int = 20  # Keep last 20 messages
     session_timeout_minutes: int = 60   # Session expires after 1 hour
     max_tool_retries: int = 3           # Retry failed tools 3 times
+    max_iterations: int = 5             # Max ReAct agent iterations per message
+    agent_temperature: float = 0.1      # LLM temperature (0=deterministic, 1=creative)
+    agent_max_tokens: int = 1024        # Max tokens per LLM response
+    llm_max_tokens_short: int = 150     # For short LLM calls (interaction checks, nutrition lookup)
+    llm_max_tokens_medium: int = 200    # For medium LLM calls (food nutrition lookup)
     
     # LangChain Configuration
     langchain_verbose: bool = os.getenv("LANGCHAIN_VERBOSE", "false").lower() == "true"

@@ -19,5 +19,10 @@ httpx==0.25.2
 langchain==0.1.0
 langchain-groq==0.0.1
 langchain-community==0.0.10
+langgraph>=0.1.0
 pydantic==2.5.0
 tiktoken==0.5.2
+
+# Push Notifications & Proactive Messaging
+firebase-admin>=6.2.0
+celery[redis]>=5.3.4

@@ -182,3 +182,61 @@ class RedisMemoryManager:
             "cached_user_contexts": user_context_count,
             "redis_info": self.redis_client.info("memory")
         }
+
+    # -------------------------------------------------------------------------
+    # Preference Persistence (#6)
+    # -------------------------------------------------------------------------
+
+    def _get_preferences_key(self, user_id: str) -> str:
+        return f"agent:user:{user_id}:preferences"
+
+    def _get_followup_key(self, session_id: str) -> str:
+        return f"agent:session:{session_id}:pending_followup"
+
+    def save_preference(self, user_id: str, key: str, value: Any) -> bool:
+        """Persist a user preference (survives across sessions)"""
+        prefs_key = self._get_preferences_key(user_id)
+        prefs = self.get_preferences(user_id)
+        prefs[key] = {"value": value, "updated_at": datetime.utcnow().isoformat()}
+        self.redis_client.set(prefs_key, json.dumps(prefs))  # No expiry - permanent
+        return True
+
+    def get_preferences(self, user_id: str) -> Dict[str, Any]:
+        """Load all persisted preferences for a user"""
+        prefs_key = self._get_preferences_key(user_id)
+        data = self.redis_client.get(prefs_key)
+        return json.loads(data) if data else {}
+
+    def get_preferences_as_prompt_text(self, user_id: str) -> str:
+        """Format preferences as a string to inject into agent prompt"""
+        prefs = self.get_preferences(user_id)
+        if not prefs:
+            return ""
+        lines = ["User preferences (remember these):"]
+        for key, entry in prefs.items():
+            lines.append(f"- {key.replace('_', ' ')}: {entry['value']}")
+        return "\n".join(lines)
+
+    # -------------------------------------------------------------------------
+    # Multi-turn Follow-up State (#5 - partial, Redis side)
+    # -------------------------------------------------------------------------
+
+    def set_pending_followup(self, session_id: str, question: str, context: Dict[str, Any]) -> bool:
+        """Store a pending follow-up question for the next message"""
+        followup_key = self._get_followup_key(session_id)
+        data = {
+            "question": question,
+            "context": context,
+            "created_at": datetime.utcnow().isoformat()
+        }
+        self.redis_client.setex(followup_key, timedelta(minutes=10), json.dumps(data))
+        return True
+
+    def get_pending_followup(self, session_id: str) -> Optional[Dict[str, Any]]:
+        """Get and clear the pending follow-up for a session"""
+        followup_key = self._get_followup_key(session_id)
+        data = self.redis_client.get(followup_key)
+        if data:
+            self.redis_client.delete(followup_key)
+            return json.loads(data)
+        return None
